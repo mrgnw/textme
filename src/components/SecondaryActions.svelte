@@ -20,7 +20,7 @@
 
 	let saving = $state(false);
 	const disabled = $derived(!e164);
-	const action = "h-14 min-w-0 flex-col gap-1 rounded-xl px-1 text-xs active:bg-accent/70 sm:h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:text-sm [&>span]:max-w-full [&>span]:truncate";
+	const action = "h-auto min-h-14 min-w-0 flex-col gap-1 whitespace-normal break-words rounded-xl px-1 py-1.5 text-center text-xs leading-tight active:bg-accent/70 sm:min-h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:px-2 sm:text-sm";
 
 	function save() {
 		if (!e164) return;
@@ -40,7 +40,7 @@
 	</div>
 {/if}
 
-<div class="grid grid-cols-3 gap-1 border-t pt-4">
+<div class="grid grid-cols-3 gap-1 border-t pt-4 sm:flex sm:justify-center">
 	<Button
 		variant="ghost"
 		size="sm"
@@ -50,7 +50,7 @@
 		onclick={() => (saving = !saving)}
 	>
 		<ContactRoundIcon />
-		<span>Save {name.trim() || "contact"}</span>
+		Save {name.trim() || "contact"}
 	</Button>
 	<Button
 		variant="ghost"
@@ -62,10 +62,10 @@
 		onclick={onqr}
 	>
 		<QrCodeIcon />
-		<span>QR code</span>
+		QR code
 	</Button>
 	<Button variant="ghost" size="sm" class="{action} text-muted-foreground" {disabled} onclick={onshare}>
 		<ShareIcon />
-		<span>Share link</span>
+		Share link
 	</Button>
 </div>
