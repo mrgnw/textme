@@ -136,7 +136,7 @@
 						bind:country
 						bind:detailedValue
 						status={classified.state}
-						kicker={initialValue && !landing ? "Shared number" : "Phone number"}
+						kicker={initialValue ? undefined : "Phone number"}
 						onValueChange={onValueChange}
 						onListPaste={enterList}
 					>
