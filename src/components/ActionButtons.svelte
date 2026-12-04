@@ -6,7 +6,6 @@
 	import CheckIcon from "@lucide/svelte/icons/check";
 	import CopyIcon from "@lucide/svelte/icons/copy";
 	import PhoneIcon from "@lucide/svelte/icons/phone";
-	import QrCodeIcon from "@lucide/svelte/icons/qr-code";
 	import { parse } from "svelte-tel-input/utils";
 	import { Popover } from "bits-ui";
 	import { fly } from "svelte/transition";
@@ -15,13 +14,10 @@
 
 	interface Props {
 		e164: string | null;
-		showing?: Channel | null;
-		onqr: (channel: Channel) => void;
 	}
 
-	let { e164, showing = null, onqr }: Props = $props();
+	let { e164 }: Props = $props();
 
-	let mode = $state<"copy" | "qr">("copy");
 	let copied = $state<{ segment: Channel | null; anchor: string; text: string } | null>(null);
 	let copiedOpen = $state(false);
 	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -32,8 +28,7 @@
 	const ICONS = { telegram: RiTelegramLine, whatsapp: RiWhatsappLine, sms: RiChat3Line } as const;
 
 	const focus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card";
-	const main = "inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap pl-4 text-xl font-bold transition-colors hover:bg-black/10 sm:pl-14 [&_svg]:size-5";
-	const seg = "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm";
+	const main = "inline-flex h-12 min-w-0 flex-1 items-center gap-3 whitespace-nowrap rounded-l-full pl-5 text-xl font-bold transition-colors hover:bg-black/10 active:bg-black/15 [&_svg]:size-5 [&_svg]:shrink-0";
 
 	function url(channel: Channel): string {
 		return e164 ? channelUrl(page.url.origin, e164, channel) : "#";
@@ -46,14 +41,10 @@
 		copiedTimer = setTimeout(() => (copiedOpen = false), 1500);
 	}
 
-	async function act(channel: Channel) {
+	async function copyLink(channel: Channel) {
 		if (!e164) return;
-		if (mode === "qr") {
-			onqr(channel);
-			return;
-		}
 		const value = url(channel);
-		if (await writeClipboard(value)) confirm(channel, `[data-qr-segment="${channel}"]`, shownUrl(value));
+		if (await writeClipboard(value)) confirm(channel, `[data-copy-segment="${channel}"]`, shownUrl(value));
 	}
 
 	async function copyNumber() {
@@ -66,7 +57,7 @@
 	{#each CHANNEL_ORDER as channel (channel)}
 		{@const { label, fill, line } = CHANNELS[channel]}
 		<div
-			class="flex h-12 w-full overflow-hidden rounded-full {fill} {disabled ? 'pointer-events-none opacity-50' : ''}"
+			class="flex h-12 w-full rounded-full {fill} {disabled ? 'pointer-events-none opacity-50' : ''}"
 			data-qr-row={channel}
 		>
 			{#if channel === "link"}
@@ -89,36 +80,20 @@
 			{/if}
 			<button
 				type="button"
-				class="inline-flex h-12 w-14 items-center justify-center border-l {line} transition-colors hover:bg-black/10 {(copiedOpen && copied?.segment === channel) || (mode === 'qr' && showing === channel) ? 'bg-black/10' : ''} {focus}"
-				aria-label={mode === "qr" ? `${label} QR code` : `Copy ${label} link`}
-				aria-pressed={mode === "qr" ? showing === channel : undefined}
-				data-qr-segment={channel}
+				class="inline-flex h-12 w-14 items-center justify-center rounded-r-full border-l {line} transition-colors hover:bg-black/10 active:bg-black/15 {copiedOpen && copied?.segment === channel ? 'bg-black/10' : ''} {focus}"
+				aria-label="Copy {label} link"
+				data-copy-segment={channel}
 				{disabled}
-				onclick={() => act(channel)}
+				onclick={() => copyLink(channel)}
 			>
 				{#if copiedOpen && copied?.segment === channel}
 					<CheckIcon class="size-[18px] opacity-90" />
-				{:else if mode === "qr"}
-					<QrCodeIcon class="size-[18px] opacity-90" />
 				{:else}
 					<CopyIcon class="size-[18px] opacity-90" />
 				{/if}
 			</button>
 		</div>
 	{/each}
-
-	<div class="-mt-1 flex justify-end">
-		<div class="inline-flex h-8 items-center rounded-full bg-muted p-0.5 text-xs font-medium text-muted-foreground" role="group" aria-label="Side button">
-			<button type="button" class={seg} aria-pressed={mode === "qr"} onclick={() => (mode = "qr")}>
-				<QrCodeIcon class="size-3.5" />
-				QR
-			</button>
-			<button type="button" class={seg} aria-pressed={mode === "copy"} onclick={() => (mode = "copy")}>
-				<CopyIcon class="size-3.5" />
-				Copy
-			</button>
-		</div>
-	</div>
 
 	<Popover.Root bind:open={() => copiedOpen, (o) => (copiedOpen = o)}>
 		<Popover.Portal>

@@ -8,7 +8,6 @@
 	import { Sheet } from "#lib/components/ui/sheet/index.js";
 	import { flushSync } from "svelte";
 	import { isWide } from "#lib/media.svelte.js";
-	import { CHANNELS, type Channel } from "#lib/channels.js";
 	import { classify, digitsOf, resolveInitial } from "#lib/phone.js";
 	import { remember } from "#lib/recent.svelte.js";
 	import ActionButtons from "./ActionButtons.svelte";
@@ -40,27 +39,23 @@
 	let listText = $state("");
 	// svelte-ignore state_referenced_locally
 	let name = $state(initialName);
-	let qrApp = $state<Channel | null>(null);
+	let qrOpen = $state(false);
 	let shareOpen = $state(false);
 
 	const classified = $derived(classify(value, country));
 	const e164 = $derived(classified.state === "valid" ? classified.detail?.e164 ?? null : null);
 	const landing = $derived(initialName !== "");
-	const sideQr = $derived(qrApp !== null && e164 !== null && isWide.current);
+	const sideQr = $derived(qrOpen && e164 !== null && isWide.current);
 
-	function setQr(next: Channel | null) {
+	function setQr(next: boolean) {
 		if (!isWide.current || !document.startViewTransition) {
-			qrApp = next;
+			qrOpen = next;
 			return;
 		}
 		document.startViewTransition(() => {
-			qrApp = next;
+			qrOpen = next;
 			flushSync();
 		});
-	}
-
-	function toggleQr(channel: Channel) {
-		setQr(qrApp === channel ? null : channel);
 	}
 	const dialCode = $derived(country ? getCountryByIso2(country)?.dialCode : undefined);
 	const countryLabel = $derived(dialCode ? `+${dialCode}` : "");
@@ -75,7 +70,7 @@
 
 	function onValueChange(next: string, details: Partial<DetailedValue> | null) {
 		value = next;
-		qrApp = null;
+		qrOpen = false;
 		if (details) detailedValue = details;
 		syncUrl();
 	}
@@ -125,11 +120,13 @@
 							class="font-display text-3xl font-bold tracking-tight"
 						>{initialName}</h1>
 
-						<ActionButtons e164={e164} showing={qrApp} onqr={toggleQr} />
+						<ActionButtons e164={e164} />
 
 						<SecondaryActions
 							e164={e164}
 							bind:name
+							qrOpen={qrOpen}
+							onqr={() => setQr(!qrOpen)}
 							onshare={() => shareOpen = true}
 						/>
 					</div>
@@ -144,11 +141,13 @@
 						onListPaste={enterList}
 					>
 						{#if classified.state !== "empty"}
-							<ActionButtons e164={e164} showing={qrApp} onqr={toggleQr} />
+							<ActionButtons e164={e164} />
 
 							<SecondaryActions
 								e164={e164}
 								bind:name
+								qrOpen={qrOpen}
+								onqr={() => setQr(!qrOpen)}
 								onshare={() => shareOpen = true}
 							/>
 						{/if}
@@ -172,38 +171,26 @@
 {#if e164}
 	<ShareDialog bind:open={shareOpen} e164={e164} bind:name />
 	{#if !isWide.current}
-		<Sheet bare open={qrApp !== null} onOpenChange={(o) => { if (!o) qrApp = null; }} title={qrApp ? `${CHANNELS[qrApp].label} QR code` : "QR code"}>
-			{#if qrApp}
-				{#key qrApp}
-					<QrPanel
-						e164={e164}
-						channel={qrApp}
-						class="rounded-b-none pb-10 pt-6 shadow-none"
-					/>
-				{/key}
-			{/if}
+		<Sheet bare bind:open={qrOpen} title="QR code">
+			<QrPanel e164={e164} class="rounded-b-none pb-10 pt-6 shadow-none" />
 		</Sheet>
 	{:else}
-		<Popover.Root bind:open={() => sideQr, (o) => { if (!o) setQr(null); }}>
+		<Popover.Root bind:open={() => sideQr, (o) => { if (!o) setQr(false); }}>
 			<Popover.Portal>
 				<Popover.Content
-					customAnchor={qrApp ? `[data-qr-row="${qrApp}"]` : null}
+					customAnchor="[data-qr-row=link]"
 					side="right"
 					sideOffset={12}
 					collisionPadding={16}
 					trapFocus={false}
 					onOpenAutoFocus={(e) => e.preventDefault()}
 					onCloseAutoFocus={(e) => e.preventDefault()}
-					onInteractOutside={(e) => { if ((e.target as Element | null)?.closest("[data-qr-segment]")) e.preventDefault(); }}
-					onFocusOutside={(e) => { if ((e.target as Element | null)?.closest("[data-qr-segment]")) e.preventDefault(); }}
+					onInteractOutside={(e) => { if ((e.target as Element | null)?.closest("[data-qr-toggle]")) e.preventDefault(); }}
+					onFocusOutside={(e) => { if ((e.target as Element | null)?.closest("[data-qr-toggle]")) e.preventDefault(); }}
 					class="z-50 w-72 outline-none [view-transition-name:qr-card]"
 				>
-					{#if qrApp}
-						{#key qrApp}
-							<QrPanel e164={e164} channel={qrApp} />
-						{/key}
-						<Popover.Arrow width={20} height={10} class={CHANNELS[qrApp].color} />
-					{/if}
+					<QrPanel e164={e164} />
+					<Popover.Arrow width={20} height={10} class="text-primary" />
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover.Root>
