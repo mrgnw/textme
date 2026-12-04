@@ -20,7 +20,6 @@
 
 	let saving = $state(false);
 	const disabled = $derived(!e164);
-	const off = "pointer-events-none opacity-50";
 	const action = "h-14 min-w-0 flex-col gap-1 rounded-xl px-1 text-xs active:bg-accent/70 sm:h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:text-sm [&>span]:max-w-full [&>span]:truncate";
 
 	function save() {
@@ -45,8 +44,8 @@
 	<Button
 		variant="ghost"
 		size="sm"
-		class="{action} {saving ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} {disabled ? off : ''}"
-		aria-disabled={disabled}
+		class="{action} {saving ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}"
+		{disabled}
 		aria-expanded={saving}
 		onclick={() => (saving = !saving)}
 	>
@@ -56,8 +55,8 @@
 	<Button
 		variant="ghost"
 		size="sm"
-		class="{action} {qrOpen ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} {disabled ? off : ''}"
-		aria-disabled={disabled}
+		class="{action} {qrOpen ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}"
+		{disabled}
 		aria-pressed={qrOpen}
 		data-qr-toggle
 		onclick={onqr}
@@ -65,7 +64,7 @@
 		<QrCodeIcon />
 		<span>QR code</span>
 	</Button>
-	<Button variant="ghost" size="sm" class="{action} text-muted-foreground {disabled ? off : ''}" aria-disabled={disabled} onclick={onshare}>
+	<Button variant="ghost" size="sm" class="{action} text-muted-foreground" {disabled} onclick={onshare}>
 		<ShareIcon />
 		<span>Share link</span>
 	</Button>
