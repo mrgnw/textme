@@ -62,9 +62,9 @@
 			data-qr-row={channel}
 		>
 			{#if channel === "link"}
-				<button type="button" class="{main} text-lg tabular-nums max-[359px]:text-base sm:text-xl {focus}" aria-label="Copy {formatted}" data-copy-number {disabled} onclick={copyNumber}>
+				<button type="button" class="{main} text-lg tabular-nums max-[359px]:text-base sm:text-xl {focus}" aria-label="Copy {formatted || "phone number"}" data-copy-number {disabled} onclick={copyNumber}>
 					<PhoneIcon class="max-[359px]:hidden" />
-					{formatted}
+					{formatted || "Phone number"}
 				</button>
 			{:else}
 				{@const Icon = ICONS[channel]}
