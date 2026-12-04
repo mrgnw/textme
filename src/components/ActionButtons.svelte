@@ -9,6 +9,7 @@
 	import { parse } from "svelte-tel-input/utils";
 	import { Popover } from "bits-ui";
 	import { fly } from "svelte/transition";
+	import { prefersReducedMotion } from "svelte/motion";
 	import { writeClipboard } from "#lib/utils.js";
 	import { CHANNELS, CHANNEL_ORDER, channelUrl, shownUrl, type Channel } from "#lib/channels.js";
 
@@ -113,7 +114,7 @@
 							<div
 								{...props}
 								class="z-50 flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-md outline-none"
-								transition:fly={{ y: 4, duration: 150 }}
+								transition:fly={{ y: prefersReducedMotion.current ? 0 : 4, duration: 150 }}
 							>
 								<CheckIcon class="size-3.5" />
 								Copied <span class="font-mono">{copied.text}</span>
