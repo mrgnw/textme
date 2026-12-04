@@ -32,7 +32,7 @@
 	}
 </script>
 
-<div class="flex items-center gap-3 py-2 pl-4 pr-2">
+<div class="flex items-center gap-1 py-2 pl-4 pr-1">
 	<div class="min-w-0 flex-1">
 		{#if editing}
 			<Input
@@ -55,7 +55,7 @@
 		{/if}
 		<button
 			type="button"
-			class="relative -ml-1.5 inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-sm tabular-nums text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-3 after:top-0 hover:bg-accent hover:text-foreground active:bg-accent/70 {focus}"
+			class="relative -ml-1 inline-flex h-8 items-center gap-1 rounded-md px-1 text-sm tabular-nums text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-3 after:top-0 hover:bg-accent hover:text-foreground active:bg-accent/70 {focus}"
 			aria-label="Copy {contact.formatInternational}"
 			onclick={() => copyToClipboard(contact.e164, contact.formatInternational)}
 		>
