@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Dialog } from "bits-ui";
 	import { fade, fly } from "svelte/transition";
+	import { prefersReducedMotion } from "svelte/motion";
 	import X from "@lucide/svelte/icons/x";
 	import type { Snippet } from "svelte";
 
@@ -41,7 +42,7 @@
 		<Dialog.Content forceMount class="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col {bare ? '' : 'rounded-t-2xl bg-background'}">
 			{#snippet child({ props, open })}
 				{#if open}
-					<div {...props} transition:fly={{ y: 240, duration: 250 }}>
+					<div {...props} transition:fly={{ y: prefersReducedMotion.current ? 0 : 240, duration: 250 }}>
 						{#if bare}
 							<Dialog.Title class="sr-only">{title}</Dialog.Title>
 						{:else}
