@@ -89,3 +89,46 @@ for name, hex_color in [
 	('dark tint hsl(262 92% 72%)', hsl_to_hex(262, 92, 72)),
 ]:
 	print(f'{name}: white {ratio(hex_color, WHITE):4.2f}  dark {ratio(hex_color, DARK_INK):4.2f}  on dark card {ratio(hex_color, DARK_CARD):4.2f}  ({hex_color})')
+
+print('--- app tokens as shipped (app.css) ---')
+L = lambda *hsl: hsl_to_hex(*hsl)
+DARK_MUTED_BG = L(220, 15, 17)
+SHIPPED = [
+	('light muted-fg on card', L(215, 19, 35), WHITE),
+	('light muted-fg on bg', L(215, 19, 35), LIGHT_BG),
+	('light muted-fg on muted', L(215, 19, 35), L(214, 24, 92)),
+	('light primary + white', L(240, 55, 55), WHITE),
+	('light telegram + white', L(208, 100, 50), WHITE),
+	('light whatsapp + white', L(169, 100, 25), WHITE),
+	('light sms + white', L(266, 87, 61), WHITE),
+	('light destructive on card', L(0, 65, 45), WHITE),
+	('dark muted-fg on card', L(215, 15, 70), DARK_CARD),
+	('dark muted-fg on bg', L(215, 15, 70), DARK_BG),
+	('dark muted-fg on muted', L(215, 15, 70), DARK_MUTED_BG),
+	('dark primary + primary-fg', L(240, 70, 74), L(240, 30, 12)),
+	('dark primary text on card', L(240, 70, 74), DARK_CARD),
+	('dark telegram + white', L(216, 92, 61), WHITE),
+	('dark whatsapp + ink', L(142, 70, 49), DARK_BG),
+	('dark sms + white', L(266, 87, 61), WHITE),
+	('dark destructive on card', L(0, 70, 62), DARK_CARD),
+	('dark ring on card (3:1 needed)', L(240, 70, 74), DARK_CARD),
+	('dark input border on card (3:1 for controls)', L(220, 14, 26), DARK_CARD),
+	('light input border on card (3:1 for controls)', L(214, 20, 80), WHITE),
+]
+for name, a, b in SHIPPED:
+	r = ratio(a, b)
+	mark = 'AAA' if r >= 7 else 'AA' if r >= 4.5 else 'AA-large' if r >= 3 else 'FAIL'
+	print(f'{r:5.2f}  {mark:8}  {name}  ({a} on {b})')
+
+print('--- list-row icons on card (non-text, 3:1) ---')
+ICONS = [
+	('light telegram icon', L(208, 100, 50), WHITE),
+	('light whatsapp icon', L(169, 100, 25), WHITE),
+	('light sms icon', L(266, 87, 61), WHITE),
+	('dark telegram icon', L(216, 92, 61), DARK_CARD),
+	('dark whatsapp icon', L(142, 70, 49), DARK_CARD),
+	('dark sms icon', L(266, 87, 61), DARK_CARD),
+]
+for name, a, b in ICONS:
+	r = ratio(a, b)
+	print(f'{r:5.2f}  {"ok" if r >= 3 else "FAIL":4}  {name}  ({a} on {b})')
