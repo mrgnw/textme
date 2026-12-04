@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import { renderSVG } from "uqr";
-	import { CHANNELS, channelUrl, shownUrl, type Channel } from "#lib/channels.js";
+	import { shownUrl } from "#lib/channels.js";
+	import { shareUrl } from "#lib/phone.js";
 
 	interface Props {
 		e164: string;
-		channel: Channel;
 		class?: string;
 	}
 
-	let { e164, channel, class: klass = "" }: Props = $props();
+	let { e164, class: klass = "" }: Props = $props();
 
-	let value = $derived(channelUrl(page.url.origin, e164, channel));
+	let value = $derived(shareUrl(page.url.origin, e164));
 	let shown = $derived(shownUrl(value));
 	let svg = $derived(renderSVG(value, { pixelSize: 4 }));
 </script>
 
-<div class="space-y-4 rounded-2xl p-5 text-center shadow-sm {CHANNELS[channel].fill} {klass}">
-	<h2 class="font-display text-lg font-bold tracking-tight">{CHANNELS[channel].label}</h2>
+<div class="space-y-4 rounded-2xl bg-primary p-5 text-center text-primary-foreground shadow-sm {klass}">
+	<h2 class="font-display text-lg font-bold tracking-tight">Scan to message</h2>
 	<div
 		role="img"
 		aria-label="QR code"

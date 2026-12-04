@@ -107,17 +107,14 @@ test("the QR is rendered locally", async ({ page }) => {
 		route.abort();
 	});
 	await page.goto("/34612345678");
-	await page.getByRole("button", { name: "QR", exact: true }).click();
-	await page.getByRole("button", { name: "WhatsApp QR code" }).click();
+	const toggle = page.getByRole("button", { name: "QR code" });
+	await toggle.click();
 
 	await expect(page.locator("[aria-label='QR code'] svg").first()).toBeVisible();
-	await expect(page.getByText("wa.me/34612345678")).toBeVisible();
-
-	await page.getByRole("button", { name: "textme QR code" }).click();
 	await expect(page.getByText(`${new URL(page.url()).host}/34612345678`)).toBeVisible();
-	await expect(page.getByRole("button", { name: "WhatsApp QR code" })).toHaveAttribute("aria-pressed", "false");
+	await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
-	await page.getByRole("button", { name: "textme QR code" }).click();
+	await toggle.click();
 	await expect(page.locator("[aria-label='QR code']")).toHaveCount(0);
 	expect(external).toHaveLength(0);
 });

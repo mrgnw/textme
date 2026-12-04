@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ContactRoundIcon from "@lucide/svelte/icons/contact-round";
+	import QrCodeIcon from "@lucide/svelte/icons/qr-code";
 	import ShareIcon from "@lucide/svelte/icons/share";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { Input } from "#lib/components/ui/input/index.js";
@@ -10,14 +11,17 @@
 	interface Props {
 		e164: string | null;
 		name: string;
+		qrOpen: boolean;
+		onqr: () => void;
 		onshare: () => void;
 	}
 
-	let { e164, name = $bindable(""), onshare }: Props = $props();
+	let { e164, name = $bindable(""), qrOpen, onqr, onshare }: Props = $props();
 
 	let saving = $state(false);
 	const disabled = $derived(!e164);
 	const off = "pointer-events-none opacity-50";
+	const action = "h-14 min-w-0 flex-col gap-1 rounded-xl px-1 text-xs active:bg-accent/70 sm:h-11 sm:flex-row sm:gap-2 sm:rounded-full sm:text-sm [&>span]:max-w-full [&>span]:truncate";
 
 	function save() {
 		if (!e164) return;
@@ -37,19 +41,32 @@
 	</div>
 {/if}
 
-<div class="grid grid-cols-2 gap-2 border-t pt-4">
+<div class="grid grid-cols-3 gap-1 border-t pt-4">
 	<Button
 		variant="ghost"
 		size="sm"
-		class="{saving ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} {disabled ? off : ''}"
+		class="{action} {saving ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} {disabled ? off : ''}"
 		aria-disabled={disabled}
+		aria-expanded={saving}
 		onclick={() => (saving = !saving)}
 	>
 		<ContactRoundIcon />
-		Save {name.trim() || "contact"}
+		<span>Save {name.trim() || "contact"}</span>
 	</Button>
-	<Button variant="ghost" size="sm" class="text-muted-foreground {disabled ? off : ''}" aria-disabled={disabled} onclick={onshare}>
+	<Button
+		variant="ghost"
+		size="sm"
+		class="{action} {qrOpen ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'} {disabled ? off : ''}"
+		aria-disabled={disabled}
+		aria-pressed={qrOpen}
+		data-qr-toggle
+		onclick={onqr}
+	>
+		<QrCodeIcon />
+		<span>QR code</span>
+	</Button>
+	<Button variant="ghost" size="sm" class="{action} text-muted-foreground {disabled ? off : ''}" aria-disabled={disabled} onclick={onshare}>
 		<ShareIcon />
-		Share link
+		<span>Share link</span>
 	</Button>
 </div>
