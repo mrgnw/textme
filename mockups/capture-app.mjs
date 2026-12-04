@@ -77,6 +77,7 @@ for (const scheme of ['light', 'dark']) {
 		const page = await context.newPage();
 		for (const [id, run] of Object.entries(STATES)) {
 			await run(page);
+			await page.evaluate(() => document.fonts.ready);
 			await page.waitForTimeout(700);
 			await page.screenshot({ path: join(out, `${scheme}-${lane.id}-${id}.png`) });
 			console.log(`${scheme}-${lane.id}-${id}.png`);
