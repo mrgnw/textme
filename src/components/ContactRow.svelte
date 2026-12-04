@@ -5,6 +5,7 @@
 	import { Input } from "#lib/components/ui/input/index.js";
 	import { copyToClipboard, downloadVCard } from "#lib/utils.js";
 	import ContactRound from "@lucide/svelte/icons/contact-round";
+	import Copy from "@lucide/svelte/icons/copy";
 	import RiTelegramLine from "~icons/ri/telegram-line";
 	import RiWhatsappLine from "~icons/ri/whatsapp-line";
 	import RiChat3Line from "~icons/ri/chat-3-line";
@@ -54,11 +55,12 @@
 		{/if}
 		<button
 			type="button"
-			class="rounded-sm text-sm tabular-nums text-muted-foreground underline-offset-4 hover:text-foreground hover:underline {focus}"
+			class="relative -ml-1.5 inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-sm tabular-nums text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-3 after:top-0 hover:bg-accent hover:text-foreground active:bg-accent/70 {focus}"
 			aria-label="Copy {contact.formatInternational}"
 			onclick={() => copyToClipboard(contact.e164, contact.formatInternational)}
 		>
 			{contact.formatInternational}
+			<Copy class="size-3.5 shrink-0" aria-hidden="true" />
 		</button>
 		{#if contact.inferred}
 			<span class="mt-0.5 block w-max rounded-sm bg-primary/10 px-1.5 text-xs font-medium text-primary">

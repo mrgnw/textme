@@ -73,6 +73,25 @@ test("a multi-number paste becomes the list editor", async ({ page }) => {
 	await expect(page.getByRole("button", { name: "Paste number" })).toBeVisible();
 });
 
+test("list rows copy the number and every action has a 44px target", async ({ page, context }) => {
+	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/", { waitUntil: "networkidle" });
+	await pasteInto(page.locator('input[type="tel"]'), LIST);
+
+	const copy = page.getByRole("button", { name: "Copy +34 612 34 56 78" });
+	await copy.click();
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("+34612345678");
+
+	const hit = await copy.evaluate((el) => Number.parseFloat(getComputedStyle(el, "::after").height));
+	expect(hit).toBeGreaterThanOrEqual(44);
+	for (const name of ["Telegram Maria", "WhatsApp Maria", "SMS Maria", "Save Maria as contact"]) {
+		const box = await page.getByRole(name.startsWith("Save") ? "button" : "link", { name }).boundingBox();
+		expect(box!.height).toBeGreaterThanOrEqual(44);
+		expect(box!.width).toBeGreaterThanOrEqual(44);
+	}
+});
+
 test("/bulk opens the list editor directly", async ({ page }) => {
 	await page.goto("/bulk");
 	await expect(page.getByText("Pasted list")).toBeVisible();
