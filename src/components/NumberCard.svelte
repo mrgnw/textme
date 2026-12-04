@@ -69,7 +69,7 @@
 	}
 </script>
 
-<div class="space-y-5 p-6">
+<div class="space-y-4 p-6">
 	<span class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{kicker}</span>
 
 	<div class="flex items-center gap-3">
