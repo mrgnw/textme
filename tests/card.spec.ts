@@ -29,6 +29,19 @@ test("an incomplete number shows no error; a wrong complete one does after blur"
 	await expect(page.getByRole("alert")).toContainText("Not a valid number");
 });
 
+test("card actions stay disabled until the number is valid", async ({ page }) => {
+	await page.goto("/", { waitUntil: "networkidle" });
+	await page.locator('input[type="tel"]').pressSequentially("61234", { delay: 15 });
+
+	const qr = page.getByRole("button", { name: "QR code" });
+	await expect(qr).toBeDisabled();
+	await qr.focus();
+	await page.keyboard.press("Enter");
+	await expect(qr).toHaveAttribute("aria-pressed", "false");
+	await expect(page.getByRole("button", { name: "Save contact" })).toBeDisabled();
+	await expect(page.getByRole("button", { name: "Share link" })).toBeDisabled();
+});
+
 test("the Paste button reads the clipboard", async ({ page, context }) => {
 	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 	await page.goto("/", { waitUntil: "networkidle" });
