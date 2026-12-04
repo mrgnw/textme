@@ -15,7 +15,7 @@
 		country: CountryCode | null;
 		detailedValue: Partial<DetailedValue> | null;
 		status: PhoneState;
-		kicker: string;
+		kicker?: string;
 		onValueChange: (value: string, details: Partial<DetailedValue> | null) => void;
 		onListPaste: (text: string) => void;
 		children?: Snippet;
@@ -70,7 +70,9 @@
 </script>
 
 <div class="space-y-4 p-6">
-	<span class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{kicker}</span>
+	{#if kicker}
+		<span class="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{kicker}</span>
+	{/if}
 
 	<div class="flex items-center gap-3">
 		<CountryStamp bind:country />
