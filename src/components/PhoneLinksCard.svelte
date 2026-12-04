@@ -92,12 +92,12 @@
 	}
 </script>
 
-<div class="flex min-h-svh flex-col">
+<div class="flex min-h-svh flex-col sm:pt-[8vh]">
 	<header class="flex h-24 shrink-0 items-center justify-center sm:h-28">
 		<a href="/" class="font-display text-4xl font-bold tracking-tight sm:text-5xl">text<span class="text-primary">me</span></a>
 	</header>
 
-	<main class="mx-auto w-full {mode === 'list' ? 'max-w-xl' : 'max-w-md'} px-4 pb-6 pt-1 sm:px-6 sm:pt-8">
+	<main class="mx-auto w-full {mode === 'list' ? 'max-w-xl' : 'max-w-md'} px-4 pb-6 sm:px-6">
 		{#if mode === "list"}
 			<ListEditor
 				bind:text={listText}
@@ -108,7 +108,7 @@
 		{:else}
 			<div class="rounded-2xl border bg-card text-card-foreground shadow-sm">
 				{#if landing && e164}
-					<div class="space-y-5 p-6">
+					<div class="space-y-4 p-6">
 						<div class="flex items-start justify-between">
 							<div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary font-display text-xl font-bold text-primary-foreground">
 								{initialName[0].toUpperCase()}
@@ -160,7 +160,7 @@
 			{/if}
 
 			{#if initialValue}
-				<p class="pt-6 text-center text-sm text-muted-foreground">
+				<p class="pt-4 text-sm text-muted-foreground">
 					Shared with textme · <a href="/" class="font-medium text-foreground underline underline-offset-4">Make your own link</a>
 				</p>
 			{/if}
